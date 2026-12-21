@@ -132,7 +132,7 @@
     .pill.done { border-color: rgba(13, 148, 136, 0.45); color: var(--success); }
 
     .preview { padding: 13px; border-radius: 14px; background: var(--bg); border: 1px dashed rgba(15, 118, 110, 0.3); font-size: 14px; }
-    textarea, input[type="text"] {
+    textarea {
       width: 100%; border-radius: 14px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); padding: 11px 12px; font-size: 14px;
     }
@@ -184,7 +184,6 @@
     }
     .nav-btn.home-btn { min-width: 68px; }
 
-    /* Faol fon (GO sariq tovlanishi) faqat bosilgan tugmaga ko'chadi */
     .nav-btn.active {
       background: var(--go-yellow-grad);
       background-size: 260% 260%;
@@ -301,10 +300,7 @@
     <section class="tab-view hidden" id="tab-settings">
       <div class="card">
         <strong>Sozlamalar</strong>
-        <label class="muted">Google Apps Script Web App URL</label>
-        <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/.../exec" />
         <div class="actions">
-          <button class="btn" id="saveApiBtn" type="button">URL ni saqlash</button>
           <button class="btn btn-ghost" id="clearCacheBtn" type="button">Media keshni tozalash</button>
         </div>
         <div class="preview" id="settingsMsg">Telegram ID: <span id="tgIdText">-</span></div>
@@ -347,7 +343,7 @@
   </nav>
 
   <script>
-    const DEFAULT_API_URL = "";
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzpQykDU8Y78IguwbPc0xxSSGFCFVpYxI4oPMycMgAYThPaXe6uGd5ha83upA-TmBQt/exec";
     const MEDIA_CACHE = "gapgo-media-v1";
 
     function safeGet(k, f = "") { try { return localStorage.getItem(k) ?? f; } catch { return f; } }
@@ -381,7 +377,7 @@
     }
 
     const user = getUser();
-    let apiUrl = safeGet("gapgo_api_url", DEFAULT_API_URL);
+    const apiUrl = DEFAULT_API_URL;
     let currentLevel = safeGet(`gapgo_level_${user.tg_id}`, "A1");
     let progressMap = {};
     try { progressMap = JSON.parse(safeGet(`gapgo_prog_${user.tg_id}`, "{}")); } catch {}
@@ -569,8 +565,6 @@
     document.getElementById("saveWritingBtn").onclick = () => bumpSkill("writing", 15);
 
     document.getElementById("tgIdText").textContent = user.tg_id;
-    document.getElementById("apiInput").value = apiUrl;
-    document.getElementById("saveApiBtn").onclick = () => { apiUrl = document.getElementById("apiInput").value.trim(); safeSet("gapgo_api_url", apiUrl); document.getElementById("settingsMsg").textContent = "API URL saqlandi."; syncRemote(); };
     document.getElementById("clearCacheBtn").onclick = async () => {
       if ("caches" in window) await caches.delete(MEDIA_CACHE);
       document.getElementById("settingsMsg").textContent = "Media kesh tozalandi.";
