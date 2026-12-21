@@ -2,438 +2,716 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GapGO — Ingliz tili Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GapGO — Oxford Navigate Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #e9f2f1);
-      --card: var(--tg-theme-secondary-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #0f172a);
-      --hint: var(--tg-theme-hint-color, #52606d);
-      --accent: #0f766e;
-      --accent-2: #0284c7;
-      --border: rgba(15, 23, 42, 0.08);
-      --success: #0d9488;
-      --go-yellow-grad: linear-gradient(110deg, #fef08a 0%, #eab308 32%, #fde047 55%, #ca8a04 80%, #fef08a 100%);
+      --bg-0: #061c1d;
+      --bg-1: #0b2d2f;
+      --card: rgba(14, 52, 55, 0.78);
+      --card-border: rgba(140, 238, 224, 0.18);
+      --text: #f1fbf9;
+      --muted: #9ec6c1;
+      --teal: #14b8a6;
+      --gold-1: #fde047;
+      --gold-2: #f59e0b;
+      --gold-3: #d97706;
+      --glass: rgba(10, 38, 40, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body {
-      background:
-        radial-gradient(circle at top left, rgba(13, 148, 136, 0.18), transparent 44%),
-        radial-gradient(circle at bottom right, rgba(2, 132, 199, 0.14), transparent 46%),
-        var(--bg);
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      padding: 14px;
-      line-height: 1.45;
-      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(20, 184, 166, 0.28), transparent 45%),
+        radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.18), transparent 40%),
+        linear-gradient(170deg, var(--bg-0) 0%, var(--bg-1) 58%, #071f21 100%);
     }
-    .app { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 118px; }
 
-    /* Hero */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 52%, #0369a1 100%);
-      color: #fff;
-      border-radius: 24px;
-      padding: 18px;
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px calc(108px + var(--safe-bottom));
+    }
+
+    /* Home Top Header: Avatar on left, Settings button opposite on right */
+    .home-topbar {
       display: flex;
-      flex-direction: column;
-      gap: 13px;
-      box-shadow: 0 16px 32px rgba(11, 59, 60, 0.25);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     }
-    .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
 
-    .avatar-ring {
-      width: 52px; height: 52px; border-radius: 50%; padding: 2.5px;
-      background: var(--go-yellow-grad); background-size: 260% 260%;
-      animation: yellowShine 2.6s ease-in-out infinite;
-      display: grid; place-items: center; flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45);
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
     }
-    .avatar-inner {
-      width: 100%; height: 100%; border-radius: 50%; background: #0b3b3c;
-      overflow: hidden; display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #fff;
-    }
-    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Sariq tovlanuvchi qiya GO */
+    .avatar-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrap img,
+    .avatar-fallback {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(253, 224, 71, 0.75);
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #061c1d;
+    }
+
+    .profile-meta { min-width: 0; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
     .go-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      background: var(--go-yellow-grad) !important;
-      background-size: 260% 260% !important;
-      animation: yellowShine 2.6s ease-in-out infinite;
-      color: #1a1500 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 7px;
       font-style: italic;
       font-weight: 900;
-      transform: skewX(-14deg);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.5);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-    }
-    .go-badge > span { display: inline-block; transform: skewX(14deg); }
-    @keyframes yellowShine {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+      font-size: 12px;
+      color: #191103;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+      transform: skewX(-10deg);
     }
 
-    .wordmark { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
-    .wordmark .go-badge { font-size: 16px; padding: 2px 12px; border-radius: 10px; letter-spacing: 0.6px; }
-    .tagline { font-size: 12.5px; color: rgba(255, 255, 255, 0.92); margin-top: 2px; }
-
-    .status-pill {
-      font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); white-space: nowrap;
+    .user-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
-    .user-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 10px; border-radius: 16px; text-align: center;
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      border: 1px solid rgba(253, 224, 71, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, background 0.16s ease;
     }
-    .stat-val { font-size: 17px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; opacity: 0.88; }
+    .icon-btn:active { transform: scale(0.94); background: rgba(253, 224, 71, 0.14); }
 
-    /* Cards */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 10px 26px rgba(11, 59, 60, 0.06);
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0 10px;
     }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .muted { color: var(--hint); font-size: 13px; }
-
-    /* Analytics */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
-    .kpi strong { font-size: 18px; display: block; margin-top: 2px; }
-    .bars { display: flex; flex-direction: column; gap: 9px; }
-    .bar-row { display: flex; flex-direction: column; gap: 4px; }
-    .bar-track { height: 8px; background: rgba(15, 118, 110, 0.14); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #eab308); border-radius: 999px; transition: width 0.35s; }
-
-    .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .level-btn {
-      padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer;
-    }
-    .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.8; }
-    .level-btn.active { background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff; border-color: transparent; }
-
-    .unit-item { border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 0; }
     .pill {
-      font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      color: #99f6e4;
     }
-    .pill.done { border-color: rgba(13, 148, 136, 0.45); color: var(--success); }
 
-    .preview { padding: 13px; border-radius: 14px; background: var(--bg); border: 1px dashed rgba(15, 118, 110, 0.3); font-size: 14px; }
-    textarea {
-      width: 100%; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); padding: 11px 12px; font-size: 14px;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(14px);
     }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: rgba(6, 28, 29, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--gold-1); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .levels-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .level-btn {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .level-btn.active {
+      color: #191103;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+    }
+
+    .unit-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(6, 28, 29, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 9px;
+    }
+    .unit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .unit-name { font-weight: 700; font-size: 14px; }
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold-1));
+      border-radius: 999px;
+    }
+    .actions { display: flex; gap: 8px; }
     .btn {
-      border: none; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
-      background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
     }
-    .btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn.gold {
+      color: #191103;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+    }
 
-    /* Telegram Liquid Glass suzuvchi kapsula navigatsiya */
-    .tg-dock-wrap {
-      position: fixed; left: 0; right: 0; bottom: 18px; z-index: 40;
-      display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(6, 28, 29, 0.65);
+      border: 1px solid var(--card-border);
+      margin-bottom: 12px;
     }
-    .tg-dock {
-      pointer-events: auto;
-      width: fit-content;
-      max-width: 100%;
-      background: rgba(248, 250, 252, 0.78);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      border-radius: 999px;
-      padding: 5px 6px;
-      display: flex; align-items: center; gap: 3px;
-      overflow-x: auto; scrollbar-width: none;
-      box-shadow:
-        0 18px 38px rgba(11, 59, 60, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    .tg-dock::-webkit-scrollbar { display: none; }
-    .nav-btn {
-      flex: 0 0 auto;
-      min-width: 58px;
-      border: 1px solid transparent;
+    .seg-btn {
+      padding: 9px;
+      border-radius: 12px;
+      border: none;
       background: transparent;
-      color: #475569;
-      border-radius: 999px;
-      padding: 6px 9px;
-      display: flex; flex-direction: column; align-items: center; gap: 2.5px;
-      font-size: 9.5px; font-weight: 700; cursor: pointer;
-      transition: color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
     }
-    .nav-btn svg {
-      width: 19px; height: 19px;
-      stroke: currentColor; fill: none;
-      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
-      transition: transform 0.2s ease, stroke-width 0.2s ease;
-    }
-    .nav-btn.home-btn { min-width: 68px; }
-
-    .nav-btn.active {
-      background: var(--go-yellow-grad);
-      background-size: 260% 260%;
-      animation: yellowShine 2.6s ease-in-out infinite;
-      color: #1a1500;
-      border-color: rgba(255, 255, 255, 0.8);
-      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45);
-    }
-    .nav-btn.active svg {
-      transform: translateY(-1px) scale(1.06);
-      stroke-width: 2.3;
+    .seg-btn.active {
+      color: #191103;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
     }
 
-    .hidden { display: none !important; }
+    .skill-row { margin-bottom: 10px; }
+    .skill-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* 5-Tab Liquid Glass Floating Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(10px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .dock {
+      position: relative;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 500px;
+      height: 66px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 5px;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 5);
+      border-radius: 21px;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 60%, var(--gold-3));
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: color 0.2s ease;
+    }
+
+    .dock-btn.active { color: #191103; }
+    .dock-btn svg { width: 20px; height: 20px; stroke-width: 2; fill: none; stroke: currentColor; }
+
+    /* Settings Sheet / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 12, 13, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px;
+      padding: 18px;
+      background: #0b2d2f;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .close-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
+    }
+    .setting-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
   <div class="app">
-    <section class="hero">
-      <div class="hero-top">
-        <div class="brand">
-          <div class="avatar-ring"><div class="avatar-inner" id="userAvatar">G</div></div>
-          <div>
-            <div class="wordmark">Gap<span class="go-badge"><span>GO</span></span></div>
-            <p class="tagline">Har bir so‘z — yangi ufqqa qadam.</p>
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="home-topbar">
+        <div class="profile-left">
+          <div class="avatar-wrap" id="avatarBox">
+            <div class="avatar-fallback" id="avatarFallback">G</div>
+          </div>
+          <div class="profile-meta">
+            <div class="brand-row">
+              <span class="brand-title">GapGO</span>
+              <span class="go-badge">GO</span>
+            </div>
+            <div class="user-sub" id="userSub">O‘quvchi • A1–B1</div>
           </div>
         </div>
-        <span class="status-pill" id="syncStatus">Tayyor</span>
+
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Sozlamalar" title="Sozlamalar">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
-      <div id="userGreeting" style="font-size:14px;font-weight:600;">Salom!</div>
-      <div class="user-stats">
-        <div><div class="stat-val" id="statLevel">A1</div><div class="stat-lbl">Daraja</div></div>
-        <div><div class="stat-val" id="statScore">0</div><div class="stat-lbl">Ball</div></div>
-        <div><div class="stat-val" id="statOverall">0%</div><div class="stat-lbl">Umumiy</div></div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statScore">0</div>
+          <div class="stat-lbl">Umumiy ball</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statLevel">A1</div>
+          <div class="stat-lbl">Daraja</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="syncStatus">Kutilmoqda</div>
+          <div class="stat-lbl">Sheets holati</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Oxford Navigate darajasi</h2>
+        <span class="pill">A1 – B1</span>
+      </div>
+      <div class="card">
+        <div class="levels-row" id="levelsRow"></div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Unit’lar</h2>
+        <span class="pill" id="unitCountPill">0 unit</span>
+      </div>
+      <div id="unitsList"></div>
+
+      <div class="section-header">
+        <h2 class="section-title">Ko‘nikmalar tahlili</h2>
+        <span class="pill">5 yo‘nalish</span>
+      </div>
+      <div class="card" id="analyticsBox"></div>
+    </section>
+
+    <!-- GRAMMAR VIEW -->
+    <section id="view-grammar" class="view">
+      <div class="section-header">
+        <h2 class="section-title">Grammar</h2>
+        <span class="pill" id="grammarLevelPill">A1</span>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13.5px;">
+          Tanlangan darajadagi grammatika qoidalarini mustahkamlang va natijani Google Sheets’ga yuboring.
+        </p>
+        <button class="btn gold" onclick="completeSkill('grammar', 15)">+15 ball Grammar mashqi</button>
       </div>
     </section>
 
-    <section class="tab-view" id="tab-home">
-      <div class="card">
-        <div class="row">
-          <strong>O‘rganish tahlili (qayerda ketyapsiz?)</strong>
-          <span class="muted" id="currentTrackLabel">A1 • 1.1</span>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi"><span class="muted">Joriy yo‘nalish</span><strong id="kpiTrack">Unit 1.1</strong></div>
-          <div class="kpi"><span class="muted">Yakunlangan dars</span><strong id="kpiDone">0 / 4</strong></div>
-        </div>
-        <div class="bars" id="skillBars"></div>
+    <!-- READING VIEW -->
+    <section id="view-reading" class="view">
+      <div class="section-header">
+        <h2 class="section-title">Reading</h2>
+        <span class="pill" id="readingLevelPill">A1</span>
       </div>
-
       <div class="card">
-        <div class="row"><strong>Daraja</strong><span class="muted" id="levelHint">A1</span></div>
-        <div class="levels" id="levels"></div>
-        <div id="unitList" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <div class="preview" id="previewBox">Bo‘limdagi <strong>Vocabulary</strong>, <strong>Grammar</strong>, <strong>Audio</strong> yoki <strong>Video</strong> ni bosing.</div>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13.5px;">
+          Oxford Navigate matnlari asosida o‘qish va kontekst lug‘atini mashq qiling.
+        </p>
+        <button class="btn gold" onclick="completeSkill('reading', 15)">+15 ball Reading mashqi</button>
       </div>
     </section>
 
-    <section class="tab-view hidden" id="tab-grammar">
+    <!-- LISTENING VIEW -->
+    <section id="view-listening" class="view">
+      <div class="section-header">
+        <h2 class="section-title">Listening</h2>
+        <span class="pill" id="listeningLevelPill">A1</span>
+      </div>
       <div class="card">
-        <strong>Grammar — Qoidalar va mashq</strong>
-        <div id="grammarList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13.5px;">
+          Audio va dialog mashqlarini tinglab, natijani saqlang.
+        </p>
+        <button class="btn gold" onclick="completeSkill('listening', 15)">+15 ball Listening mashqi</button>
       </div>
     </section>
 
-    <section class="tab-view hidden" id="tab-reading">
-      <div class="card">
-        <strong>Reading — Qisqa matnlar</strong>
-        <p class="muted">Navigate mavzulariga mos matnni o‘qing va tushunishni belgilang.</p>
-        <div class="preview">
-          <strong>My New Colleague</strong><br/>
-          Sara works at the city office. She commutes by bus every morning and keeps every receipt for her travel report.
-        </div>
-        <button class="btn" id="completeReadingBtn" type="button">+10 ball (Reading yakunlandi)</button>
+    <!-- PRACTICE VIEW (Speaking + Writing combined) -->
+    <section id="view-practice" class="view">
+      <div class="section-header">
+        <h2 class="section-title">Practice</h2>
+        <span class="pill">Speaking &amp; Writing</span>
       </div>
-    </section>
 
-    <section class="tab-view hidden" id="tab-listening">
-      <div class="card">
-        <strong>Listening — Audio mashq</strong>
-        <p class="muted">Audio faqat tugma bosilganda yuklanadi yoki ovozli sintez orqali eshitiladi.</p>
-        <div class="actions">
-          <button class="btn" id="listenSpeakBtn" type="button">🔊 Talaffuzni eshitish</button>
-          <button class="btn btn-ghost" id="listenUrlBtn" type="button">🎧 URL audioni yuklash</button>
-        </div>
-        <div class="preview" id="listenBox">Audio hali yuklanmagan.</div>
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="segSpeaking" onclick="setPracticeMode('speaking')">Speaking</button>
+        <button class="seg-btn" id="segWriting" onclick="setPracticeMode('writing')">Writing</button>
       </div>
-    </section>
 
-    <section class="tab-view hidden" id="tab-speaking">
-      <div class="card">
-        <strong>Speaking — Nutq amaliyoti</strong>
-        <p class="muted">Quyidagi gapni ovoz chiqarib takrorlang va natijani saqlang.</p>
-        <div class="preview" id="speakPrompt">"Hello, I am a new colleague and my schedule is busy."</div>
-        <div class="actions">
-          <button class="btn" id="speakModelBtn" type="button">🔊 Namuna</button>
-          <button class="btn btn-ghost" id="speakDoneBtn" type="button">✓ Gapirdim (+15)</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="tab-view hidden" id="tab-writing">
-      <div class="card">
-        <strong>Writing — Yozma mashq</strong>
-        <p class="muted">Ingliz tilida 2–3 gap yozing (masalan: <em>colleague, schedule, commute</em>).</p>
-        <textarea id="writingInput" rows="4" placeholder="Write your sentences here..."></textarea>
-        <div class="row">
-          <span class="muted" id="wordCounter">0 ta so‘z</span>
-          <button class="btn" id="saveWritingBtn" type="button">Saqlash (+15)</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="tab-view hidden" id="tab-settings">
-      <div class="card">
-        <strong>Sozlamalar</strong>
-        <div class="actions">
-          <button class="btn btn-ghost" id="clearCacheBtn" type="button">Media keshni tozalash</button>
-        </div>
-        <div class="preview" id="settingsMsg">Telegram ID: <span id="tgIdText">-</span></div>
+      <div class="card" id="practiceCard">
+        <h3 style="margin:0 0 6px;font-size:15px;" id="practiceTitle">Speaking mashqi</h3>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px;" id="practiceDesc">
+          Unit mavzusi bo‘yicha 3 ta gapni ovoz chiqarib ayting va natijani qayd eting.
+        </p>
+        <button class="btn gold" id="practiceActionBtn" onclick="completePractice()">+15 ball Speaking</button>
       </div>
     </section>
   </div>
 
-  <!-- Telegram uslubidagi chiziqli SVG ikonkali suzuvchi navigatsiya -->
-  <nav class="tg-dock-wrap" aria-label="Asosiy navigatsiya">
-    <div class="tg-dock" id="tgDock">
-      <button class="nav-btn" data-tab="grammar" type="button">
-        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+  <!-- SETTINGS MODAL (Opened from Home top-right button opposite avatar) -->
+  <div class="modal-backdrop" id="settingsModal" onclick="handleBackdropClick(event)">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Sozlamalar</h3>
+        <button class="close-btn" onclick="closeSettings()" aria-label="Yopish">✕</button>
+      </div>
+      <div class="setting-row">
+        <span>Telegram ID</span>
+        <strong id="setTgId">—</strong>
+      </div>
+      <div class="setting-row">
+        <span>Foydalanuvchi</span>
+        <strong id="setUsername">—</strong>
+      </div>
+      <div class="setting-row">
+        <span>Avtomatik sinxronlash</span>
+        <button class="btn" style="flex:0 0 auto;padding:7px 12px;" onclick="loadRemoteProgress()">Qayta yuklash</button>
+      </div>
+      <div class="setting-row">
+        <span>Lokal keshni tozalash</span>
+        <button class="btn" style="flex:0 0 auto;padding:7px 12px;" onclick="resetLocalProgress()">Tozalash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-BUTTON LIQUID GLASS DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Asosiy navigatsiya">
+      <div class="dock-indicator" id="dockIndicator"></div>
+
+      <button class="dock-btn" data-tab="grammar" onclick="switchTab('grammar', 0)">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
         <span>Grammar</span>
       </button>
-      <button class="nav-btn" data-tab="reading" type="button">
-        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+
+      <button class="dock-btn" data-tab="reading" onclick="switchTab('reading', 1)">
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
         <span>Reading</span>
       </button>
-      <button class="nav-btn" data-tab="listening" type="button">
-        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+
+      <button class="dock-btn active" data-tab="home" onclick="switchTab('home', 2)">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path></svg>
+        <span>Home</span>
+      </button>
+
+      <button class="dock-btn" data-tab="listening" onclick="switchTab('listening', 3)">
+        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
         <span>Listening</span>
       </button>
-      <button class="nav-btn home-btn active" data-tab="home" type="button">
-        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-        <span>Bosh</span>
+
+      <button class="dock-btn" data-tab="practice" onclick="switchTab('practice', 4)">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path></svg>
+        <span>Practice</span>
       </button>
-      <button class="nav-btn" data-tab="speaking" type="button">
-        <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
-        <span>Speaking</span>
-      </button>
-      <button class="nav-btn" data-tab="writing" type="button">
-        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span>Writing</span>
-      </button>
-      <button class="nav-btn" data-tab="settings" type="button">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Sozlama</span>
-      </button>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <script>
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzpQykDU8Y78IguwbPc0xxSSGFCFVpYxI4oPMycMgAYThPaXe6uGd5ha83upA-TmBQt/exec";
-    const MEDIA_CACHE = "gapgo-media-v1";
-
-    function safeGet(k, f = "") { try { return localStorage.getItem(k) ?? f; } catch { return f; } }
-    function safeSet(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
-
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { try { tg.ready(); tg.expand(); } catch {} }
 
     const DATA = {
       A1: [
-        { id: "1.1", title: "People and places", vocab: { word: "colleague", tr: "/ˈkɒliːɡ/", uz: "hamkasb", ex: "She is my colleague." }, grammar: "be fe’li (am / is / are): I am, he/she/it is, we/you/they are.", audioUrl: "", videoUrl: "" },
-        { id: "1.2", title: "Everyday objects", vocab: { word: "receipt", tr: "/rɪˈsiːt/", uz: "kvitansiya / chek", ex: "Please keep the receipt." }, grammar: "a / an artikli: undosh oldidan a, unli tovush oldidan an.", audioUrl: "", videoUrl: "" }
+        { id: "A1-U1", title: "Unit 1 — People & Places" },
+        { id: "A1-U2", title: "Unit 2 — Daily Routines" }
       ],
       A2: [
-        { id: "2.1", title: "Work and routines", vocab: { word: "schedule", tr: "/ˈʃedjuːl/", uz: "jadval", ex: "My schedule is very busy." }, grammar: "Present Simple: odatiy ishlar va kundalik tartib.", audioUrl: "", videoUrl: "" }
+        { id: "A2-U1", title: "Unit 1 — Work & Study" },
+        { id: "A2-U2", title: "Unit 2 — Travel & Plans" }
       ],
       B1: [
-        { id: "3.1", title: "Experiences", vocab: { word: "commute", tr: "/kəˈmjuːt/", uz: "ishga qatnash", ex: "I commute by train." }, grammar: "Present Perfect vs Past Simple: tajriba va aniq vaqt.", audioUrl: "", videoUrl: "" }
+        { id: "B1-U1", title: "Unit 1 — Communication" },
+        { id: "B1-U2", title: "Unit 2 — Experiences" }
       ]
     };
-    const LEVEL_LABELS = { A1: "Beginner", A2: "Elementary", B1: "Pre-Inter" };
 
-    function getUser() {
-      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u && u.id) {
-        return { tg_id: String(u.id), full_name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "Foydalanuvchi", username: u.username || "", photo_url: u.photo_url || "" };
-      }
-      let id = safeGet("gapgo_demo_id");
-      if (!id) { id = "demo_" + Date.now(); safeSet("gapgo_demo_id", id); }
-      return { tg_id: id, full_name: "Mehmon (Test)", username: "", photo_url: "" };
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    const user = getUser();
-    const apiUrl = DEFAULT_API_URL;
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const user = {
+      tg_id: tgUser ? String(tgUser.id) : "guest_local",
+      full_name: tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Mehmon o‘quvchi",
+      username: tgUser && tgUser.username ? "@" + tgUser.username : "local",
+      photo_url: tgUser && tgUser.photo_url ? tgUser.photo_url : ""
+    };
+
+    function safeGet(k, fallback) {
+      try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch { return fallback; }
+    }
+    function safeSet(k, v) {
+      try { localStorage.setItem(k, String(v)); } catch {}
+    }
+
     let currentLevel = safeGet(`gapgo_level_${user.tg_id}`, "A1");
-    let progressMap = {};
-    try { progressMap = JSON.parse(safeGet(`gapgo_prog_${user.tg_id}`, "{}")); } catch {}
-    let skills = { grammar: 15, reading: 10, listening: 10, speaking: 5, writing: 5 };
-    try { skills = Object.assign(skills, JSON.parse(safeGet(`gapgo_skills_${user.tg_id}`, "{}"))); } catch {}
-    let totalScore = Number(safeGet(`gapgo_score_${user.tg_id}`, "0")) || 0;
+    if (!DATA[currentLevel]) currentLevel = "A1";
+    let totalScore = Number(safeGet(`gapgo_score_${user.tg_id}`, 0)) || 0;
+    let skills = JSON.parse(safeGet(`gapgo_skills_${user.tg_id}`, JSON.stringify({
+      grammar: 0, reading: 0, listening: 0, speaking: 0, writing: 0
+    })));
+    let progressMap = JSON.parse(safeGet(`gapgo_prog_${user.tg_id}`, "{}"));
+    let practiceMode = "speaking";
 
-    function renderAvatar() {
-      const el = document.getElementById("userAvatar");
-      const initials = user.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join("") || "G";
+    function renderProfile() {
+      const avatarBox = document.getElementById("avatarBox");
       if (user.photo_url) {
-        const img = document.createElement("img");
-        img.src = user.photo_url;
-        img.onerror = () => { el.textContent = initials; };
-        el.innerHTML = "";
-        el.appendChild(img);
+        avatarBox.innerHTML = `<img src="${user.photo_url}" alt="Avatar" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(253,224,71,0.75);" />`;
       } else {
-        el.textContent = initials;
+        document.getElementById("avatarFallback").textContent = (user.full_name || "G")[0].toUpperCase();
       }
+      document.getElementById("userSub").textContent = `${user.full_name} • ${user.username}`;
+      document.getElementById("setTgId").textContent = user.tg_id;
+      document.getElementById("setUsername").textContent = user.username;
     }
 
-    function getUnitProg(unitId) {
-      return progressMap[`${currentLevel}_${unitId}`] || { progress_pct: 0, vocab_done: false, grammar_done: false };
+    function renderLevels() {
+      const row = document.getElementById("levelsRow");
+      row.innerHTML = Object.keys(DATA).map(lvl =>
+        `<button class="level-btn ${lvl === currentLevel ? "active" : ""}" onclick="selectLevel('${lvl}')">${lvl}</button>`
+      ).join("");
+      document.getElementById("statLevel").textContent = currentLevel;
+      document.getElementById("grammarLevelPill").textContent = currentLevel;
+      document.getElementById("readingLevelPill").textContent = currentLevel;
+      document.getElementById("listeningLevelPill").textContent = currentLevel;
+    }
+
+    function renderUnits() {
+      const list = DATA[currentLevel] || [];
+      document.getElementById("unitCountPill").textContent = `${list.length} unit`;
+      document.getElementById("unitsList").innerHTML = list.map(u => {
+        const cur = progressMap[u.id] || { progress_pct: 0, vocab_done: 0, grammar_done: 0 };
+        return `
+          <div class="unit-card">
+            <div class="unit-top">
+              <span class="unit-name">${u.title}</span>
+              <span class="pill">${cur.progress_pct}%</span>
+            </div>
+            <div class="bar"><i style="width:${cur.progress_pct}%"></i></div>
+            <div class="actions">
+              <button class="btn" onclick="completeUnit('${u.id}', 'vocab')">Vocabulary</button>
+              <button class="btn gold" onclick="completeUnit('${u.id}', 'grammar')">Grammar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAnalytics() {
-      const units = DATA[currentLevel] || [];
-      const doneUnits = units.filter(u => getUnitProg(u.id).progress_pct === 100).length;
-      const activeUnit = units.find(u => getUnitProg(u.id).progress_pct < 100) || units[units.length - 1];
-      const overall = Math.round((skills.grammar + skills.reading + skills.listening + skills.speaking + skills.writing) / 5);
-
-      document.getElementById("userGreeting").textContent = `Salom, ${user.full_name}!`;
-      document.getElementById("statLevel").textContent = currentLevel;
       document.getElementById("statScore").textContent = totalScore;
-      document.getElementById("statOverall").textContent = `${overall}%`;
-      document.getElementById("kpiTrack").textContent = activeUnit ? `Unit ${activeUnit.id}` : "Tugallangan";
-      document.getElementById("kpiDone").textContent = `${doneUnits} / ${units.length}`;
-      document.getElementById("currentTrackLabel").textContent = `${currentLevel} • ${activeUnit ? activeUnit.id : "Done"}`;
-
-      const items = [
-        ["Grammar", skills.grammar],
-        ["Reading", skills.reading],
-        ["Listening", skills.listening],
-        ["Speaking", skills.speaking],
-        ["Writing", skills.writing]
-      ];
-      document.getElementById("skillBars").innerHTML = items.map(([label, val]) => `
-        <div class="bar-row">
-          <div class="row"><span style="font-size:12.5px;font-weight:700;">${label}</span><span class="muted">${val}%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, val)}%"></div></div>
-        </div>
-      `).join("");
+      const labels = {
+        grammar: "Grammar",
+        reading: "Reading",
+        listening: "Listening",
+        speaking: "Speaking",
+        writing: "Writing"
+      };
+      document.getElementById("analyticsBox").innerHTML = Object.keys(labels).map(k => {
+        const val = Math.min(100, Number(skills[k]) || 0);
+        return `
+          <div class="skill-row">
+            <div class="skill-head"><span>${labels[k]}</span><strong>${val}%</strong></div>
+            <div class="bar"><i style="width:${val}%"></i></div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function bumpSkill(key, pts) {
-      skills[key] = Math.min(100, (skills[key] || 0) + 10);
+    function selectLevel(lvl) {
+      currentLevel = lvl;
+      safeSet(`gapgo_level_${user.tg_id}`, currentLevel);
+      renderLevels();
+      renderUnits();
+      syncRemote();
+    }
+
+    function completeUnit(unitId, part) {
+      const cur = progressMap[unitId] || { progress_pct: 0, vocab_done: 0, grammar_done: 0 };
+      if (part === "vocab") cur.vocab_done = 1;
+      if (part === "grammar") cur.grammar_done = 1;
+      cur.progress_pct = Math.min(100, (cur.vocab_done ? 50 : 0) + (cur.grammar_done ? 50 : 0));
+      progressMap[unitId] = cur;
+      totalScore += 10;
+
+      safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
+      safeSet(`gapgo_score_${user.tg_id}`, totalScore);
+      renderUnits();
+      renderAnalytics();
+      syncRemote({
+        unit_id: unitId,
+        progress_pct: cur.progress_pct,
+        vocab_done: cur.vocab_done,
+        grammar_done: cur.grammar_done
+      });
+    }
+
+    function completeSkill(skillKey, pts) {
+      skills[skillKey] = Math.min(100, (Number(skills[skillKey]) || 0) + 10);
       totalScore += pts;
       safeSet(`gapgo_skills_${user.tg_id}`, JSON.stringify(skills));
       safeSet(`gapgo_score_${user.tg_id}`, totalScore);
@@ -441,140 +719,119 @@
       syncRemote();
     }
 
-    async function syncRemote() {
-      if (!apiUrl) { document.getElementById("syncStatus").textContent = "Lokal rejim"; return; }
-      try {
-        await fetch(apiUrl, {
-          method: "POST", mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tg_id: user.tg_id, full_name: user.full_name, total_score: totalScore, level: currentLevel, skills })
-        });
-        document.getElementById("syncStatus").textContent = "Saqlandi ✓";
-      } catch { document.getElementById("syncStatus").textContent = "Oflayn"; }
-    }
-
-    async function loadAndPlayMedia(type, url, title, targetId = "previewBox") {
-      const box = document.getElementById(targetId);
-      if (!url) { box.innerHTML = `<span class="muted">${title} uchun ${type} havolasi hali kiritilmagan.</span>`; return; }
-      box.innerHTML = `<span class="muted">⏳ ${title} yuklanmoqda...</span>`;
-      try {
-        let playUrl = url;
-        if ("caches" in window) {
-          const cache = await caches.open(MEDIA_CACHE);
-          let resp = await cache.match(url);
-          if (!resp) { resp = await fetch(url, { mode: "cors" }); if (!resp.ok) throw new Error(); await cache.put(url, resp.clone()); }
-          playUrl = URL.createObjectURL(await resp.blob());
-        }
-        box.innerHTML = type === "audio"
-          ? `<strong>${title}</strong><audio controls autoplay src="${playUrl}" style="width:100%;margin-top:8px;"></audio>`
-          : `<strong>${title}</strong><video controls autoplay playsinline src="${playUrl}" style="width:100%;border-radius:10px;margin-top:8px;"></video>`;
-      } catch {
-        box.innerHTML = `<audio controls preload="none" src="${url}" style="width:100%;"></audio>`;
+    function setPracticeMode(mode) {
+      practiceMode = mode;
+      document.getElementById("segSpeaking").classList.toggle("active", mode === "speaking");
+      document.getElementById("segWriting").classList.toggle("active", mode === "writing");
+      if (mode === "speaking") {
+        document.getElementById("practiceTitle").textContent = "Speaking mashqi";
+        document.getElementById("practiceDesc").textContent = "Unit mavzusi bo‘yicha 3 ta gapni ovoz chiqarib ayting va natijani qayd eting.";
+        document.getElementById("practiceActionBtn").textContent = "+15 ball Speaking";
+      } else {
+        document.getElementById("practiceTitle").textContent = "Writing mashqi";
+        document.getElementById("practiceDesc").textContent = "Qisqa xabar yoki paragraf yozing va yozma ko‘nikma ballini oshiring.";
+        document.getElementById("practiceActionBtn").textContent = "+15 ball Writing";
       }
     }
 
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      const u = new SpeechSynthesisUtterance(text); u.lang = "en-US";
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    function completePractice() {
+      completeSkill(practiceMode, 15);
     }
 
-    function renderLevels() {
-      const wrap = document.getElementById("levels");
-      wrap.innerHTML = "";
-      Object.keys(DATA).forEach(lvl => {
-        const btn = document.createElement("button");
-        btn.className = "level-btn" + (lvl === currentLevel ? " active" : "");
-        btn.innerHTML = `${lvl}<small>${LEVEL_LABELS[lvl]}</small>`;
-        btn.onclick = () => { currentLevel = lvl; safeSet(`gapgo_level_${user.tg_id}`, lvl); renderLevels(); renderUnits(); renderAnalytics(); };
-        wrap.appendChild(btn);
-      });
+    function switchTab(tabName, index) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tabName}`).classList.add("active");
+
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector(`.dock-btn[data-tab="${tabName}"]`).classList.add("active");
+
+      document.getElementById("dockIndicator").style.transform = `translateX(${index * 100}%)`;
     }
 
-    function renderUnits() {
-      const units = DATA[currentLevel] || [];
-      document.getElementById("levelHint").textContent = `${currentLevel} — ${LEVEL_LABELS[currentLevel]}`;
-      const list = document.getElementById("unitList");
-      list.innerHTML = units.map(u => {
-        const p = getUnitProg(u.id);
-        return `
-          <div class="unit-item">
-            <div class="row"><strong>${u.id} — ${u.title}</strong><span class="muted">${p.progress_pct}%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${p.progress_pct}%"></div></div>
-            <div class="actions">
-              <button class="pill ${p.vocab_done ? "done" : ""}" data-act="vocab" data-id="${u.id}">Vocabulary</button>
-              <button class="pill ${p.grammar_done ? "done" : ""}" data-act="grammar" data-id="${u.id}">Grammar</button>
-              <button class="pill" data-act="audio" data-id="${u.id}">🎧 Audio</button>
-              <button class="pill" data-act="video" data-id="${u.id}">🎬 Video</button>
-            </div>
-          </div>`;
-      }).join("");
+    function openSettings() {
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+    function handleBackdropClick(e) {
+      if (e.target.id === "settingsModal") closeSettings();
+    }
+    document.getElementById("openSettingsBtn").addEventListener("click", openSettings);
 
-      list.querySelectorAll(".pill").forEach(btn => {
-        btn.onclick = () => {
-          const u = units.find(x => x.id === btn.dataset.id);
-          if (!u) return;
-          const key = `${currentLevel}_${u.id}`;
-          const cur = getUnitProg(u.id);
-          if (btn.dataset.act === "vocab") {
-            cur.vocab_done = true; cur.progress_pct = (cur.vocab_done ? 50 : 0) + (cur.grammar_done ? 50 : 0);
-            progressMap[key] = cur; safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
-            totalScore += 10; safeSet(`gapgo_score_${user.tg_id}`, totalScore);
-            document.getElementById("previewBox").innerHTML = `<strong>${u.vocab.word}</strong> <span class="muted">${u.vocab.tr}</span> — ${u.vocab.uz}<br><span class="muted">"${u.vocab.ex}"</span>`;
-            speak(u.vocab.word); renderUnits(); renderAnalytics();
-          } else if (btn.dataset.act === "grammar") {
-            cur.grammar_done = true; cur.progress_pct = (cur.vocab_done ? 50 : 0) + (cur.grammar_done ? 50 : 0);
-            progressMap[key] = cur; safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
-            bumpSkill("grammar", 10); renderUnits();
-            document.getElementById("previewBox").innerHTML = `<strong>Grammar (${u.id}):</strong> ${u.grammar}`;
-          } else if (btn.dataset.act === "audio") {
-            loadAndPlayMedia("audio", u.audioUrl, `${u.id} — ${u.title}`);
-          } else {
-            loadAndPlayMedia("video", u.videoUrl, `${u.id} — ${u.title}`);
+    function resetLocalProgress() {
+      localStorage.removeItem(`gapgo_score_${user.tg_id}`);
+      localStorage.removeItem(`gapgo_skills_${user.tg_id}`);
+      localStorage.removeItem(`gapgo_prog_${user.tg_id}`);
+      totalScore = 0;
+      skills = { grammar: 0, reading: 0, listening: 0, speaking: 0, writing: 0 };
+      progressMap = {};
+      renderUnits();
+      renderAnalytics();
+      closeSettings();
+    }
+
+    async function loadRemoteProgress() {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "Yuklanmoqda";
+      try {
+        const res = await fetch(`${DEFAULT_API_URL}?tg_id=${encodeURIComponent(user.tg_id)}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.user) {
+            totalScore = Math.max(totalScore, Number(data.user.total_score) || 0);
+            if (data.user.level && DATA[data.user.level]) currentLevel = data.user.level;
+            if (data.user.skills && typeof data.user.skills === "object") {
+              skills = Object.assign(skills, data.user.skills);
+            }
           }
-        };
-      });
-
-      document.getElementById("grammarList").innerHTML = units.map(u => `
-        <div class="preview"><strong>${u.id} ${u.title}:</strong> ${u.grammar}</div>
-      `).join("");
+          if (data.progress && typeof data.progress === "object") {
+            progressMap = Object.assign({}, progressMap, data.progress);
+          }
+          safeSet(`gapgo_score_${user.tg_id}`, totalScore);
+          safeSet(`gapgo_level_${user.tg_id}`, currentLevel);
+          safeSet(`gapgo_skills_${user.tg_id}`, JSON.stringify(skills));
+          safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
+          renderLevels();
+          renderUnits();
+          renderAnalytics();
+          statusEl.textContent = "Ulangan ✓";
+          return;
+        }
+        statusEl.textContent = "Kesh";
+      } catch {
+        statusEl.textContent = "Kesh";
+      }
     }
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
-        document.getElementById(`tab-${tab}`).classList.remove("hidden");
-      };
-    });
+    async function syncRemote(unitPayload = null) {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        await fetch(DEFAULT_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tg_id: user.tg_id,
+            full_name: user.full_name,
+            username: user.username,
+            total_score: totalScore,
+            level: currentLevel,
+            skills,
+            ...(unitPayload || {})
+          })
+        });
+        statusEl.textContent = "Saqlandi ✓";
+      } catch {
+        statusEl.textContent = "Oflayn";
+      }
+    }
 
-    document.getElementById("completeReadingBtn").onclick = () => bumpSkill("reading", 10);
-    document.getElementById("listenSpeakBtn").onclick = () => { speak("She is my colleague and commutes by bus."); bumpSkill("listening", 5); document.getElementById("listenBox").textContent = "🔊 Talaffuz ijro etildi."; };
-    document.getElementById("listenUrlBtn").onclick = () => loadAndPlayMedia("audio", (DATA[currentLevel][0] || {}).audioUrl, "Unit Audio", "listenBox");
-    document.getElementById("speakModelBtn").onclick = () => speak("Hello, I am a new colleague and my schedule is busy.");
-    document.getElementById("speakDoneBtn").onclick = () => bumpSkill("speaking", 15);
-
-    const wInput = document.getElementById("writingInput");
-    wInput.oninput = () => {
-      const count = wInput.value.trim() ? wInput.value.trim().split(/\s+/).length : 0;
-      document.getElementById("wordCounter").textContent = `${count} ta so‘z`;
-    };
-    document.getElementById("saveWritingBtn").onclick = () => bumpSkill("writing", 15);
-
-    document.getElementById("tgIdText").textContent = user.tg_id;
-    document.getElementById("clearCacheBtn").onclick = async () => {
-      if ("caches" in window) await caches.delete(MEDIA_CACHE);
-      document.getElementById("settingsMsg").textContent = "Media kesh tozalandi.";
-    };
-
-    renderAvatar();
+    renderProfile();
     renderLevels();
     renderUnits();
     renderAnalytics();
-    syncRemote();
+    loadRemoteProgress();
   </script>
 </body>
 </html>
