@@ -7,23 +7,24 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #eef2f9);
+      --bg: var(--tg-theme-bg-color, #e9f2f1);
       --card: var(--tg-theme-secondary-bg-color, #ffffff);
       --text: var(--tg-theme-text-color, #0f172a);
-      --hint: var(--tg-theme-hint-color, #64748b);
-      --accent: var(--tg-theme-button-color, #2563eb);
-      --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --go-bg: #ffde00;
-      --go-text: #0f172a;
+      --hint: var(--tg-theme-hint-color, #52606d);
+      --accent: #0f766e;
+      --accent-2: #0284c7;
+      --accent-text: #ffffff;
+      --go-grad: linear-gradient(135deg, #bef264 0%, #84cc16 55%, #eab308 100%);
+      --go-text: #0b1914;
       --border: rgba(15, 23, 42, 0.08);
-      --success: #16a34a;
+      --success: #0d9488;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
       background:
-        radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 42%),
-        radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.12), transparent 45%),
+        radial-gradient(circle at top left, rgba(13, 148, 136, 0.18), transparent 44%),
+        radial-gradient(circle at bottom right, rgba(2, 132, 199, 0.14), transparent 46%),
         var(--bg);
       color: var(--text);
       padding: 14px;
@@ -32,61 +33,73 @@
     }
     .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
 
+    /* Hero / Header */
     .hero {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, #1d4ed8 0%, #3730a3 58%, #4f46e5 100%);
+      background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 52%, #0369a1 100%);
       color: #fff;
       border-radius: 24px;
       padding: 20px 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 14px 30px rgba(29, 78, 216, 0.24);
+      box-shadow: 0 16px 32px rgba(11, 59, 60, 0.26);
     }
     .hero::after {
       content: "";
       position: absolute;
-      width: 170px; height: 170px;
-      right: -45px; top: -55px;
+      width: 180px; height: 180px;
+      right: -50px; top: -55px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 222, 0, 0.28), transparent 70%);
+      background: radial-gradient(circle, rgba(190, 242, 100, 0.28), transparent 72%);
       pointer-events: none;
     }
     .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; }
 
-    .logo-mark {
-      width: 48px; height: 48px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 13px; letter-spacing: -0.4px;
-      backdrop-filter: blur(8px);
+    /* Yumaloq Telegram avatar */
+    .avatar-ring {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--go-grad);
+      display: grid; place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(132, 204, 22, 0.35);
     }
-    .logo-mark .go-chip {
-      background: var(--go-bg);
-      color: var(--go-text);
-      padding: 1px 5px;
-      border-radius: 6px;
-      margin-left: 2px;
-      font-weight: 900;
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #0b3b3c;
+      overflow: hidden;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 16px; color: #fff;
+    }
+    .avatar-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .wordmark { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
-    .wordmark .go-badge {
+    /* Qiya GO belgisi */
+    .go-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--go-bg);
+      background: var(--go-grad);
       color: var(--go-text);
-      font-size: 16px;
+      font-style: italic;
       font-weight: 900;
-      padding: 2px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 4px 12px rgba(255, 222, 0, 0.35);
-      transform: translateY(-1px);
+      transform: skewX(-13deg);
+      box-shadow: 0 6px 16px rgba(132, 204, 22, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.45);
     }
+    .go-badge > span {
+      display: inline-block;
+      transform: skewX(13deg);
+    }
+
+    .wordmark { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
+    .wordmark .go-badge { font-size: 16px; padding: 2px 11px; border-radius: 10px; letter-spacing: 0.5px; }
     .tagline { font-size: 12.5px; color: rgba(255, 255, 255, 0.92); font-weight: 500; margin-top: 2px; }
 
     .status-pill {
@@ -94,7 +107,7 @@
       font-size: 11px; font-weight: 700;
       padding: 6px 11px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       white-space: nowrap;
     }
     .greeting { position: relative; z-index: 1; font-size: 14.5px; font-weight: 600; }
@@ -103,29 +116,24 @@
       position: relative; z-index: 1;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       background: rgba(255, 255, 255, 0.13);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 11px; border-radius: 16px; text-align: center;
     }
     .stat-val { font-size: 17px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; opacity: 0.86; }
+    .stat-lbl { font-size: 11px; opacity: 0.88; }
 
+    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 18px;
       display: flex; flex-direction: column; gap: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 10px 26px rgba(11, 59, 60, 0.06);
     }
-    .welcome-title { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
-    .welcome-title .go-badge-sm {
-      background: var(--go-bg);
-      color: var(--go-text);
-      font-size: 12px;
-      font-weight: 900;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
+    .welcome-title { display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .welcome-title .go-badge { font-size: 12px; padding: 1px 8px; border-radius: 8px; }
+
     .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .perk {
       background: var(--bg);
@@ -147,46 +155,44 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      background: linear-gradient(135deg, #0f766e, #0284c7);
       color: #fff;
       width: 100%;
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.28);
+      display: flex; align-items: center; justify-content: center; gap: 9px;
     }
-    .btn-primary .btn-go {
-      background: var(--go-bg);
-      color: var(--go-text);
-      font-size: 12px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
+    .btn-primary .go-badge { font-size: 12px; padding: 1px 8px; border-radius: 8px; box-shadow: none; }
 
     .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .level-btn {
-      padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border);
+      padding: 11px 6px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer;
     }
-    .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.78; margin-top: 2px; }
-    .level-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.8; margin-top: 2px; }
+    .level-btn.active {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.22);
+    }
 
     .unit-list { display: flex; flex-direction: column; gap: 10px; }
     .unit-item {
       border: 1px solid var(--border); border-radius: 16px; padding: 13px;
       display: flex; flex-direction: column; gap: 8px; background: var(--bg);
     }
-    .progress { height: 7px; background: rgba(100, 116, 139, 0.2); border-radius: 999px; overflow: hidden; }
-    .progress > div { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.3s; }
+    .progress { height: 7px; background: rgba(15, 118, 110, 0.16); border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, #84cc16, #0d9488); border-radius: 999px; transition: width 0.3s; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
     }
-    .pill.done { border-color: rgba(22,163,74,0.4); color: var(--success); }
+    .pill.done { border-color: rgba(13, 148, 136, 0.45); color: var(--success); }
 
     .preview {
       padding: 13px; border-radius: 14px;
-      background: var(--bg); border: 1px dashed var(--border);
+      background: var(--bg); border: 1px dashed rgba(15, 118, 110, 0.3);
       font-size: 14px;
     }
     .hidden { display: none !important; }
@@ -197,9 +203,11 @@
     <section class="hero">
       <div class="hero-top">
         <div class="brand">
-          <div class="logo-mark" aria-hidden="true">G<span class="go-chip">GO</span></div>
+          <div class="avatar-ring" aria-hidden="true">
+            <div class="avatar-inner" id="userAvatar">G</div>
+          </div>
           <div>
-            <div class="wordmark">Gap<span class="go-badge">GO</span></div>
+            <div class="wordmark">Gap<span class="go-badge"><span>GO</span></span></div>
             <p class="tagline">Har bir so‘z — yangi ufqqa qadam.</p>
           </div>
         </div>
@@ -226,7 +234,7 @@
 
     <section class="card" id="welcomeCard">
       <div class="welcome-title">
-        Gap<span class="go-badge-sm">GO</span> bilan erkin gapiring
+        Gap<span class="go-badge"><span>GO</span></span> bilan erkin gapiring
       </div>
       <p class="muted">
         Jonli mavzular, aniq talaffuz va saqlanib boruvchi natijalar — bugunoq o‘z sur’atingizda boshlang.
@@ -236,7 +244,7 @@
         <div class="perk">🎧 Aqlli media<span>Faqat bosilganda yuklanadi</span></div>
       </div>
       <button class="btn btn-primary" id="startBtn" type="button">
-        Sayohatni boshlash <span class="btn-go">GO</span>
+        Sayohatni boshlash <span class="go-badge"><span>GO</span></span>
       </button>
     </section>
 
@@ -296,7 +304,8 @@
         return {
           tg_id: String(u.id),
           full_name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "Foydalanuvchi",
-          username: u.username || ""
+          username: u.username || "",
+          photo_url: u.photo_url || ""
         };
       }
       let demoId = safeGet("gapgo_demo_id");
@@ -304,7 +313,7 @@
         demoId = "demo_" + Date.now();
         safeSet("gapgo_demo_id", demoId);
       }
-      return { tg_id: demoId, full_name: "Mehmon (Test)", username: "" };
+      return { tg_id: demoId, full_name: "Mehmon (Test)", username: "", photo_url: "" };
     }
 
     const user = getCurrentUser();
@@ -315,6 +324,7 @@
 
     const els = {
       syncStatus: document.getElementById("syncStatus"),
+      userAvatar: document.getElementById("userAvatar"),
       userGreeting: document.getElementById("userGreeting"),
       statLevel: document.getElementById("statLevel"),
       statScore: document.getElementById("statScore"),
@@ -328,7 +338,28 @@
       previewBox: document.getElementById("previewBox")
     };
 
+    function renderAvatar() {
+      const initials = (user.full_name || "G")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((s) => s[0].toUpperCase())
+        .join("") || "G";
+
+      if (user.photo_url) {
+        const img = document.createElement("img");
+        img.src = user.photo_url;
+        img.alt = user.full_name;
+        img.onerror = () => { els.userAvatar.textContent = initials; };
+        els.userAvatar.innerHTML = "";
+        els.userAvatar.appendChild(img);
+      } else {
+        els.userAvatar.textContent = initials;
+      }
+    }
+
     function updateHeader() {
+      renderAvatar();
       els.userGreeting.textContent = `Salom, ${user.full_name}!`;
       els.statLevel.textContent = currentLevel;
       els.statScore.textContent = totalScore;
