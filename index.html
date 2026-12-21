@@ -7,234 +7,179 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #f4f6fb);
+      --bg: var(--tg-theme-bg-color, #eef2f9);
       --card: var(--tg-theme-secondary-bg-color, #ffffff);
       --text: var(--tg-theme-text-color, #0f172a);
       --hint: var(--tg-theme-hint-color, #64748b);
       --accent: var(--tg-theme-button-color, #2563eb);
       --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --go-bg: #ffde00;
+      --go-text: #0f172a;
       --border: rgba(15, 23, 42, 0.08);
       --success: #16a34a;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
-    .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 42%),
+        radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
 
     /* Hero / Header */
     .hero {
-      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1d4ed8 0%, #3730a3 58%, #4f46e5 100%);
       color: #fff;
-      border-radius: 20px;
+      border-radius: 24px;
       padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+      gap: 14px;
+      box-shadow: 0 14px 30px rgba(29, 78, 216, 0.24);
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: rgba(255,255,255,0.2);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 18px; letter-spacing: -0.5px;
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 170px; height: 170px;
+      right: -45px; top: -55px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 222, 0, 0.28), transparent 70%);
+      pointer-events: none;
     }
-    .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-    .brand p { font-size: 12px; opacity: 0.9; }
+    .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    /* Yandex Go uslubidagi kreativ logotip */
+    .logo-mark {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; letter-spacing: -0.4px;
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .logo-mark .go-chip {
+      background: var(--go-bg);
+      color: var(--go-text);
+      padding: 1px 5px;
+      border-radius: 6px;
+      margin-left: 2px;
+      font-weight: 900;
+    }
+
+    .wordmark { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
+    .wordmark .go-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--go-bg);
+      color: var(--go-text);
+      font-size: 16px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(255, 222, 0, 0.35);
+      transform: translateY(-1px);
+    }
+    .tagline { font-size: 12.5px; color: rgba(255, 255, 255, 0.92); font-weight: 500; margin-top: 2px; }
+
     .status-pill {
-      font-size: 11px; font-weight: 600;
-      padding: 5px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.2);
-      backdrop-filter: blur(4px);
+      position: relative; z-index: 1;
+      font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
     }
+    .greeting { position: relative; z-index: 1; font-size: 14.5px; font-weight: 600; }
+
     .user-stats {
+      position: relative; z-index: 1;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: rgba(255,255,255,0.14);
-      padding: 10px; border-radius: 14px; text-align: center;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 11px; border-radius: 16px; text-align: center;
     }
-    .stat-val { font-size: 16px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; opacity: 0.85; }
+    .stat-val { font-size: 17px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; opacity: 0.86; }
 
     /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
+    .welcome-title { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .welcome-title .go-badge-sm {
+      background: var(--go-bg);
+      color: var(--go-text);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .perk {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .perk span { display: block; color: var(--hint); font-weight: 500; font-size: 11px; margin-top: 2px; }
+
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--hint); font-size: 13px; }
 
     /* Buttons */
     .btn {
-      border: none; border-radius: 12px; padding: 12px 16px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      border: none; border-radius: 15px; padding: 14px 18px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: var(--accent-text); width: 100%; }
-    .btn-outline { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary .btn-go {
+      background: var(--go-bg);
+      color: var(--go-text);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
 
     /* Levels */
     .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .level-btn {
-      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer;
+      padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer;
     }
-    .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.75; margin-top: 2px; }
+    .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.78; margin-top: 2px; }
     .level-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
     /* Units */
     .unit-list { display: flex; flex-direction: column; gap: 10px; }
     .unit-item {
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      border: 1px solid var(--border); border-radius: 16px; padding: 13px;
       display: flex; flex-direction: column; gap: 8px; background: var(--bg);
     }
-    .progress { height: 7px; background: rgba(100, 116, 139, 0.2); border-radius: 999px; overflow: hidden; }
-    .progress > div { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.3s; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill {
-      font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
-    }
-    .pill.done { border-color: rgba(22,163,74,0.4); color: var(--success); }
-
-    /* Preview & Media */
-    .preview {
-      padding: 12px; border-radius: 12px;
-      background: var(--bg); border: 1px dashed var(--border);
-      font-size: 14px;
-    }
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-  <div class="app">
-
-    <!-- 1. GapGO Header & User Profile -->
-    <section class="hero">
-      <div class="hero-top">
-        <div class="brand">
-          <div class="logo">G</div>
-          <div>
-            <h1>GapGO</h1>
-            <p>Navigate mavzulari asosida bepul</p>
-          </div>
-        </div>
-        <span class="status-pill" id="syncStatus">Yuklanmoqda...</span>
-      </div>
-
-      <div id="userGreeting" style="font-size:14px; font-weight:600;">
-        Xush kelibsiz!
-      </div>
-
-      <div class="user-stats">
-        <div>
-          <div class="stat-val" id="statLevel">A1</div>
-          <div class="stat-lbl">Daraja</div>
-        </div>
-        <div>
-          <div class="stat-val" id="statScore">0</div>
-          <div class="stat-lbl">Ball</div>
-        </div>
-        <div>
-          <div class="stat-val" id="statStreak">1 kun</div>
-          <div class="stat-lbl">Faollik</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Birinchi kirish / Boshlash kartasi (foydalanuvchi birinchi marta kirganda ko'rinadi) -->
-    <section class="card" id="welcomeCard">
-      <strong>GapGO’ga xush kelibsiz!</strong>
-      <p class="muted">
-        Parol va ro‘yxatdan o‘tish shart emas — Telegram hisobingiz orqali barcha natijalaringiz avtomatik saqlanib boradi.
-      </p>
-      <button class="btn btn-primary" id="startBtn" type="button">Boshlash</button>
-    </section>
-
-    <!-- 3. Darajalar -->
-    <section class="card hidden" id="mainApp">
-      <div class="row">
-        <strong>Darajani tanlang</strong>
-        <span class="muted" id="levelHint">A1</span>
-      </div>
-      <div class="levels" id="levels"></div>
-
-      <div class="row" style="margin-top:6px;">
-        <strong>Bo‘limlar (Units)</strong>
-        <span class="muted" id="unitCount"></span>
-      </div>
-      <div class="unit-list" id="unitList"></div>
-
-      <!-- Tanlangan dars / Click-to-load Media oynasi -->
-      <div class="preview" id="previewBox">
-        Bo‘limdagi <strong>Vocabulary</strong>, <strong>Grammar</strong> yoki <strong>Audio/Video</strong> tugmasini bosing.
-      </div>
-    </section>
-
-  </div>
-
-  <script>
-    // 1. Google Apps Script Web App havolangizni shu yerga qo'ying:
-    const API_URL = "";
-
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    // Darslar bazasi (keyinchalik Google Sheets'dan yuklanadigan qilib kengaytirsa bo'ladi)
-    const DATA = {
-      A1: [
-        {
-          id: "1.1",
-          title: "People and places",
-          vocab: { word: "colleague", tr: "/ˈkɒliːɡ/", uz: "hamkasb", ex: "She is my colleague." },
-          grammar: "be fe’li (am / is / are): I am, he/she/it is, we/you/they are.",
-          audioUrl: "", // MP3 havola
-          videoUrl: ""  // MP4 havola
-        },
-        {
-          id: "1.2",
-          title: "Everyday objects",
-          vocab: { word: "receipt", tr: "/rɪˈsiːt/", uz: "kvitansiya / chek", ex: "Please keep the receipt." },
-          grammar: "a / an artikli: undosh tovush oldidan a, unli tovush oldidan an.",
-          audioUrl: "",
-          videoUrl: ""
-        }
-      ],
-      A2: [
-        {
-          id: "2.1",
-          title: "Work and routines",
-          vocab: { word: "schedule", tr: "/ˈʃedjuːl/", uz: "jadval", ex: "My schedule is very busy." },
-          grammar: "Present Simple: odatiy ishlar va kundalik tartib.",
-          audioUrl: "",
-          videoUrl: ""
-        }
-      ],
-      B1: [
-        {
-          id: "3.1",
-          title: "Experiences",
-          vocab: { word: "commute", tr: "/kəˈmjuːt/", uz: "ishga qatnash", ex: "I commute by train." },
-          grammar: "Present Perfect vs Past Simple: tajriba va aniq vaqt.",
-          audioUrl: "",
-          videoUrl: ""
-        }
-      ]
-    };
-
-    const LEVEL_LABELS = { A1: "Beginner", A2: "Elementary", B1: "Pre-Inter" };
-    const MEDIA_CACHE = "gapgo-media-v1";
-
-    // Foydalanuvchini Telegram initData orqali aniqlash
-    function getCurrentUser() {
-      const u = tg?.initDataUnsafe?.user;
-      if (u && u.id) {
-        return {
-          tg_id: String(u.id),
-          full_name: [u.first_name
+    .
