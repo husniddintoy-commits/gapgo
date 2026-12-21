@@ -32,7 +32,6 @@
     }
     .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
 
-    /* Hero / Header */
     .hero {
       position: relative;
       overflow: hidden;
@@ -57,7 +56,6 @@
     .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; }
 
-    /* Yandex Go uslubidagi kreativ logotip */
     .logo-mark {
       width: 48px; height: 48px; border-radius: 16px;
       background: rgba(255, 255, 255, 0.14);
@@ -97,7 +95,6 @@
       padding: 6px 11px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(6px);
       white-space: nowrap;
     }
     .greeting { position: relative; z-index: 1; font-size: 14.5px; font-weight: 600; }
@@ -112,7 +109,6 @@
     .stat-val { font-size: 17px; font-weight: 800; }
     .stat-lbl { font-size: 11px; opacity: 0.86; }
 
-    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -144,11 +140,10 @@
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--hint); font-size: 13px; }
 
-    /* Buttons */
     .btn {
       border: none; border-radius: 15px; padding: 14px 18px;
       font-size: 15px; font-weight: 800; cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.14s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
@@ -167,7 +162,6 @@
       border-radius: 999px;
     }
 
-    /* Levels */
     .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .level-btn {
       padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border);
@@ -176,10 +170,308 @@
     .level-btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.78; margin-top: 2px; }
     .level-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
-    /* Units */
     .unit-list { display: flex; flex-direction: column; gap: 10px; }
     .unit-item {
       border: 1px solid var(--border); border-radius: 16px; padding: 13px;
       display: flex; flex-direction: column; gap: 8px; background: var(--bg);
     }
-    .
+    .progress { height: 7px; background: rgba(100, 116, 139, 0.2); border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.3s; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+    }
+    .pill.done { border-color: rgba(22,163,74,0.4); color: var(--success); }
+
+    .preview {
+      padding: 13px; border-radius: 14px;
+      background: var(--bg); border: 1px dashed var(--border);
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="logo-mark" aria-hidden="true">G<span class="go-chip">GO</span></div>
+          <div>
+            <div class="wordmark">Gap<span class="go-badge">GO</span></div>
+            <p class="tagline">Har bir so‘z — yangi ufqqa qadam.</p>
+          </div>
+        </div>
+        <span class="status-pill" id="syncStatus">Tayyor</span>
+      </div>
+
+      <div class="greeting" id="userGreeting">Xush kelibsiz!</div>
+
+      <div class="user-stats">
+        <div>
+          <div class="stat-val" id="statLevel">A1</div>
+          <div class="stat-lbl">Daraja</div>
+        </div>
+        <div>
+          <div class="stat-val" id="statScore">0</div>
+          <div class="stat-lbl">Ball</div>
+        </div>
+        <div>
+          <div class="stat-val" id="statStreak">1 kun</div>
+          <div class="stat-lbl">Faollik</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="welcomeCard">
+      <div class="welcome-title">
+        Gap<span class="go-badge-sm">GO</span> bilan erkin gapiring
+      </div>
+      <p class="muted">
+        Jonli mavzular, aniq talaffuz va saqlanib boruvchi natijalar — bugunoq o‘z sur’atingizda boshlang.
+      </p>
+      <div class="perks">
+        <div class="perk">⚡ Tez kirish<span>Telegram orqali bir zumda</span></div>
+        <div class="perk">🎧 Aqlli media<span>Faqat bosilganda yuklanadi</span></div>
+      </div>
+      <button class="btn btn-primary" id="startBtn" type="button">
+        Sayohatni boshlash <span class="btn-go">GO</span>
+      </button>
+    </section>
+
+    <section class="card hidden" id="mainApp">
+      <div class="row">
+        <strong>Darajani tanlang</strong>
+        <span class="muted" id="levelHint">A1</span>
+      </div>
+      <div class="levels" id="levels"></div>
+
+      <div class="row" style="margin-top:4px;">
+        <strong>Bo‘limlar (Units)</strong>
+        <span class="muted" id="unitCount"></span>
+      </div>
+      <div class="unit-list" id="unitList"></div>
+
+      <div class="preview" id="previewBox">
+        Bo‘limdagi <strong>Vocabulary</strong>, <strong>Grammar</strong> yoki <strong>Audio/Video</strong> tugmasini bosing.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = "";
+
+    function safeGet(key, fallback = "") {
+      try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, String(val)); } catch {}
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch {}
+    }
+
+    const DATA = {
+      A1: [
+        { id: "1.1", title: "People and places", vocab: { word: "colleague", tr: "/ˈkɒliːɡ/", uz: "hamkasb", ex: "She is my colleague." }, grammar: "be fe’li (am / is / are): I am, he/she/it is, we/you/they are.", audioUrl: "", videoUrl: "" },
+        { id: "1.2", title: "Everyday objects", vocab: { word: "receipt", tr: "/rɪˈsiːt/", uz: "kvitansiya / chek", ex: "Please keep the receipt." }, grammar: "a / an artikli: undosh tovush oldidan a, unli tovush oldidan an.", audioUrl: "", videoUrl: "" }
+      ],
+      A2: [
+        { id: "2.1", title: "Work and routines", vocab: { word: "schedule", tr: "/ˈʃedjuːl/", uz: "jadval", ex: "My schedule is very busy." }, grammar: "Present Simple: odatiy ishlar va kundalik tartib.", audioUrl: "", videoUrl: "" }
+      ],
+      B1: [
+        { id: "3.1", title: "Experiences", vocab: { word: "commute", tr: "/kəˈmjuːt/", uz: "ishga qatnash", ex: "I commute by train." }, grammar: "Present Perfect vs Past Simple: tajriba va aniq vaqt.", audioUrl: "", videoUrl: "" }
+      ]
+    };
+
+    const LEVEL_LABELS = { A1: "Beginner", A2: "Elementary", B1: "Pre-Inter" };
+    const MEDIA_CACHE = "gapgo-media-v1";
+
+    function getCurrentUser() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.id) {
+        return {
+          tg_id: String(u.id),
+          full_name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "Foydalanuvchi",
+          username: u.username || ""
+        };
+      }
+      let demoId = safeGet("gapgo_demo_id");
+      if (!demoId) {
+        demoId = "demo_" + Date.now();
+        safeSet("gapgo_demo_id", demoId);
+      }
+      return { tg_id: demoId, full_name: "Mehmon (Test)", username: "" };
+    }
+
+    const user = getCurrentUser();
+    let currentLevel = safeGet(`gapgo_level_${user.tg_id}`, "A1");
+    let progressMap = {};
+    try { progressMap = JSON.parse(safeGet(`gapgo_prog_${user.tg_id}`, "{}")); } catch { progressMap = {}; }
+    let totalScore = Number(safeGet(`gapgo_score_${user.tg_id}`, "0")) || 0;
+
+    const els = {
+      syncStatus: document.getElementById("syncStatus"),
+      userGreeting: document.getElementById("userGreeting"),
+      statLevel: document.getElementById("statLevel"),
+      statScore: document.getElementById("statScore"),
+      welcomeCard: document.getElementById("welcomeCard"),
+      startBtn: document.getElementById("startBtn"),
+      mainApp: document.getElementById("mainApp"),
+      levels: document.getElementById("levels"),
+      levelHint: document.getElementById("levelHint"),
+      unitCount: document.getElementById("unitCount"),
+      unitList: document.getElementById("unitList"),
+      previewBox: document.getElementById("previewBox")
+    };
+
+    function updateHeader() {
+      els.userGreeting.textContent = `Salom, ${user.full_name}!`;
+      els.statLevel.textContent = currentLevel;
+      els.statScore.textContent = totalScore;
+    }
+
+    function getUnitProg(unitId) {
+      return progressMap[`${currentLevel}_${unitId}`] || { progress_pct: 0, vocab_done: false, grammar_done: false };
+    }
+
+    async function loadProgress() {
+      if (!API_URL) { els.syncStatus.textContent = "Lokal rejim"; return; }
+      try {
+        els.syncStatus.textContent = "Sinxronlanmoqda...";
+        const res = await fetch(`${API_URL}?tg_id=${encodeURIComponent(user.tg_id)}`);
+        const data = await res.json();
+        if (data.ok && data.progress) {
+          progressMap = Object.assign({}, progressMap, data.progress);
+          safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
+          els.syncStatus.textContent = "Saqlandi ✓";
+        }
+      } catch {
+        els.syncStatus.textContent = "Oflayn rejim";
+      }
+    }
+
+    async function saveUnitProgress(unitId, field) {
+      const key = `${currentLevel}_${unitId}`;
+      const cur = getUnitProg(unitId);
+      if (!cur[field]) { cur[field] = true; totalScore += 10; }
+      cur.progress_pct = (cur.vocab_done ? 50 : 0) + (cur.grammar_done ? 50 : 0);
+      progressMap[key] = cur;
+      safeSet(`gapgo_prog_${user.tg_id}`, JSON.stringify(progressMap));
+      safeSet(`gapgo_score_${user.tg_id}`, totalScore);
+      updateHeader();
+      renderUnits();
+      if (!API_URL) return;
+      try {
+        await fetch(API_URL, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tg_id: user.tg_id, full_name: user.full_name, username: user.username, total_score: totalScore, level: currentLevel, unit_id: unitId, progress_pct: cur.progress_pct, vocab_done: cur.vocab_done, grammar_done: cur.grammar_done })
+        });
+        els.syncStatus.textContent = "Saqlandi ✓";
+      } catch { els.syncStatus.textContent = "Oflayn saqlandi"; }
+    }
+
+    async function loadAndPlayMedia(type, url, title) {
+      if (!url) { els.previewBox.innerHTML = `<span class="muted">${title} uchun ${type} havolasi biriktirilmagan.</span>`; return; }
+      els.previewBox.innerHTML = `<span class="muted">⏳ ${title} yuklanmoqda...</span>`;
+      try {
+        let playUrl = url;
+        if ("caches" in window) {
+          const cache = await caches.open(MEDIA_CACHE);
+          let resp = await cache.match(url);
+          if (!resp) { resp = await fetch(url, { mode: "cors" }); if (!resp.ok) throw new Error(); await cache.put(url, resp.clone()); }
+          playUrl = URL.createObjectURL(await resp.blob());
+        }
+        els.previewBox.innerHTML = type === "audio"
+          ? `<strong>${title}</strong><audio controls autoplay src="${playUrl}" style="width:100%;margin-top:8px;"></audio>`
+          : `<strong>${title}</strong><video controls autoplay playsinline src="${playUrl}" style="width:100%;border-radius:10px;margin-top:8px;"></video>`;
+      } catch {
+        els.previewBox.innerHTML = type === "audio"
+          ? `<audio controls preload="none" src="${url}" style="width:100%;"></audio>`
+          : `<video controls preload="none" playsinline src="${url}" style="width:100%;border-radius:10px;"></video>`;
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    function renderLevels() {
+      els.levels.innerHTML = "";
+      Object.keys(DATA).forEach((lvl) => {
+        const btn = document.createElement("button");
+        btn.className = "level-btn" + (lvl === currentLevel ? " active" : "");
+        btn.innerHTML = `${lvl}<small>${LEVEL_LABELS[lvl]}</small>`;
+        btn.onclick = () => { currentLevel = lvl; safeSet(`gapgo_level_${user.tg_id}`, lvl); updateHeader(); renderLevels(); renderUnits(); };
+        els.levels.appendChild(btn);
+      });
+    }
+
+    function renderUnits() {
+      const units = DATA[currentLevel] || [];
+      els.levelHint.textContent = `${currentLevel} — ${LEVEL_LABELS[currentLevel]}`;
+      els.unitCount.textContent = `${units.length} ta dars`;
+      els.unitList.innerHTML = "";
+      units.forEach((u) => {
+        const p = getUnitProg(u.id);
+        const item = document.createElement("div");
+        item.className = "unit-item";
+        item.innerHTML = `
+          <div class="row"><strong>${u.id} — ${u.title}</strong><span class="muted">${p.progress_pct}%</span></div>
+          <div class="progress"><div style="width:${p.progress_pct}%"></div></div>
+          <div class="actions">
+            <button class="pill ${p.vocab_done ? "done" : ""}" data-act="vocab" data-id="${u.id}">${p.vocab_done ? "✓ " : ""}Vocabulary</button>
+            <button class="pill ${p.grammar_done ? "done" : ""}" data-act="grammar" data-id="${u.id}">${p.grammar_done ? "✓ " : ""}Grammar</button>
+            <button class="pill" data-act="audio" data-id="${u.id}">🎧 Audio</button>
+            <button class="pill" data-act="video" data-id="${u.id}">🎬 Video</button>
+          </div>`;
+        els.unitList.appendChild(item);
+      });
+      els.unitList.querySelectorAll(".pill").forEach((btn) => {
+        btn.onclick = () => {
+          const u = units.find((x) => x.id === btn.dataset.id);
+          if (!u) return;
+          if (btn.dataset.act === "vocab") {
+            els.previewBox.innerHTML = `<div class="row"><span><strong>${u.vocab.word}</strong> <span class="muted">${u.vocab.tr}</span></span><button class="pill" id="speakWordBtn">🔊 Eshitish</button></div><div style="margin-top:6px;">${u.vocab.uz}</div><div class="muted" style="margin-top:4px;">"${u.vocab.ex}"</div>`;
+            document.getElementById("speakWordBtn").onclick = () => speak(u.vocab.word);
+            saveUnitProgress(u.id, "vocab_done");
+          } else if (btn.dataset.act === "grammar") {
+            els.previewBox.innerHTML = `<strong>Grammar (${u.id}):</strong> ${u.grammar}`;
+            saveUnitProgress(u.id, "grammar_done");
+          } else if (btn.dataset.act === "audio") {
+            loadAndPlayMedia("audio", u.audioUrl, `${u.id} — ${u.title}`);
+          } else if (btn.dataset.act === "video") {
+            loadAndPlayMedia("video", u.videoUrl, `${u.id} — ${u.title}`);
+          }
+        };
+      });
+    }
+
+    els.startBtn.onclick = () => {
+      safeSet(`gapgo_started_${user.tg_id}`, "1");
+      els.welcomeCard.classList.add("hidden");
+      els.mainApp.classList.remove("hidden");
+    };
+
+    (async function init() {
+      updateHeader();
+      renderLevels();
+      renderUnits();
+      if (safeGet(`gapgo_started_${user.tg_id}`) === "1") {
+        els.welcomeCard.classList.add("hidden");
+        els.mainApp.classList.remove("hidden");
+      }
+      await loadProgress();
+      renderUnits();
+    })();
+  </script>
+</body>
+</html>
