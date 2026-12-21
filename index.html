@@ -15,7 +15,8 @@
       --accent-2: #0284c7;
       --border: rgba(15, 23, 42, 0.08);
       --success: #0d9488;
-      --go-grad: linear-gradient(120deg, #fef08a 0%, #facc15 35%, #f59e0b 65%, #fde047 100%);
+      /* Keskin sariq-oltin tovlanuvchi gradient */
+      --go-yellow-grad: linear-gradient(110deg, #fef08a 0%, #eab308 32%, #fde047 55%, #ca8a04 80%, #fef08a 100%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -29,7 +30,7 @@
       line-height: 1.45;
       min-height: 100vh;
     }
-    .app { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 112px; }
+    .app { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 118px; }
 
     /* Hero */
     .hero {
@@ -49,10 +50,10 @@
 
     .avatar-ring {
       width: 52px; height: 52px; border-radius: 50%; padding: 2.5px;
-      background: var(--go-grad); background-size: 220% 220%;
-      animation: goShine 3.2s ease-in-out infinite;
+      background: var(--go-yellow-grad); background-size: 260% 260%;
+      animation: yellowShine 2.6s ease-in-out infinite;
       display: grid; place-items: center; flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45);
     }
     .avatar-inner {
       width: 100%; height: 100%; border-radius: 50%; background: #0b3b3c;
@@ -63,23 +64,26 @@
     /* Sariq tovlanuvchi qiya GO */
     .go-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--go-grad); background-size: 240% 240%;
-      animation: goShine 2.8s ease-in-out infinite;
-      color: #1c1917; font-style: italic; font-weight: 900;
-      transform: skewX(-13deg);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      background: var(--go-yellow-grad) !important;
+      background-size: 260% 260% !important;
+      animation: yellowShine 2.6s ease-in-out infinite;
+      color: #1a1500 !important;
+      font-style: italic;
+      font-weight: 900;
+      transform: skewX(-14deg);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.5);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .go-badge > span { display: inline-block; transform: skewX(13deg); }
-    @keyframes goShine {
+    .go-badge > span { display: inline-block; transform: skewX(14deg); }
+    @keyframes yellowShine {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
 
     .wordmark { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
-    .wordmark .go-badge { font-size: 16px; padding: 2px 11px; border-radius: 10px; letter-spacing: 0.6px; }
+    .wordmark .go-badge { font-size: 16px; padding: 2px 12px; border-radius: 10px; letter-spacing: 0.6px; }
     .tagline { font-size: 12.5px; color: rgba(255, 255, 255, 0.92); margin-top: 2px; }
 
     .status-pill {
@@ -139,53 +143,53 @@
     }
     .btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
 
-    /* Telegram Liquid Glass suzuvchi navigatsiya */
+    /* Telegram Liquid Glass suzuvchi kapsula navigatsiya */
     .tg-dock-wrap {
-      position: fixed; left: 0; right: 0; bottom: 14px; z-index: 40;
-      display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
+      position: fixed; left: 0; right: 0; bottom: 18px; z-index: 40;
+      display: flex; justify-content: center; padding: 0 18px; pointer-events: none;
     }
     .tg-dock {
       pointer-events: auto;
-      position: relative;
-      max-width: 540px; width: 100%;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      width: fit-content;
+      max-width: 100%;
+      background: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 999px;
-      padding: 5px;
-      display: flex; align-items: center; gap: 2px;
+      padding: 5px 6px;
+      display: flex; align-items: center; gap: 3px;
       overflow-x: auto; scrollbar-width: none;
       box-shadow:
-        0 14px 32px rgba(11, 59, 60, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        0 18px 38px rgba(11, 59, 60, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     .tg-dock::-webkit-scrollbar { display: none; }
     .nav-btn {
-      position: relative;
-      flex: 1 0 auto; min-width: 62px;
-      border: none; background: transparent; color: var(--hint);
-      border-radius: 999px; padding: 7px 6px;
+      flex: 0 0 auto;
+      min-width: 58px;
+      border: none; background: transparent; color: #475569;
+      border-radius: 999px; padding: 6px 9px;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10px; font-weight: 700; cursor: pointer;
-      transition: color 0.18s ease, background 0.22s ease, transform 0.18s ease;
+      font-size: 9.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .nav-btn .ico { font-size: 17px; line-height: 1; transition: transform 0.18s ease; }
+    .nav-btn .ico { font-size: 16px; line-height: 1; transition: transform 0.2s ease; }
     .nav-btn.active {
       color: #0b3b3c;
       background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 4px 12px rgba(11, 59, 60, 0.12);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
-    .nav-btn.active .ico { transform: scale(1.08); }
+    .nav-btn.active .ico { transform: translateY(-1px) scale(1.08); }
     .nav-btn.home-btn {
-      min-width: 72px;
+      min-width: 66px;
       color: #0b3b3c;
       background: rgba(15, 118, 110, 0.12);
     }
     .nav-btn.home-btn.active {
       background: linear-gradient(135deg, #0b3b3c, #0f766e);
       color: #fff;
-      box-shadow: 0 6px 16px rgba(11, 59, 60, 0.28);
+      box-shadow: 0 6px 16px rgba(11, 59, 60, 0.3);
     }
 
     .hidden { display: none !important; }
@@ -302,7 +306,6 @@
     </section>
   </div>
 
-  <!-- Telegram Liquid Glass suzuvchi navigatsiya -->
   <nav class="tg-dock-wrap" aria-label="Asosiy navigatsiya">
     <div class="tg-dock" id="tgDock">
       <button class="nav-btn" data-tab="grammar" type="button"><span class="ico">📘</span><span>Grammar</span></button>
