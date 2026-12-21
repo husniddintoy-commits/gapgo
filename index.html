@@ -15,7 +15,6 @@
       --accent-2: #0284c7;
       --border: rgba(15, 23, 42, 0.08);
       --success: #0d9488;
-      /* Keskin sariq-oltin tovlanuvchi gradient */
       --go-yellow-grad: linear-gradient(110deg, #fef08a 0%, #eab308 32%, #fde047 55%, #ca8a04 80%, #fef08a 100%);
     }
 
@@ -146,16 +145,16 @@
     /* Telegram Liquid Glass suzuvchi kapsula navigatsiya */
     .tg-dock-wrap {
       position: fixed; left: 0; right: 0; bottom: 18px; z-index: 40;
-      display: flex; justify-content: center; padding: 0 18px; pointer-events: none;
+      display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
     }
     .tg-dock {
       pointer-events: auto;
       width: fit-content;
       max-width: 100%;
-      background: rgba(248, 250, 252, 0.72);
+      background: rgba(248, 250, 252, 0.78);
       backdrop-filter: blur(26px) saturate(180%);
       -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       border-radius: 999px;
       padding: 5px 6px;
       display: flex; align-items: center; gap: 3px;
@@ -170,26 +169,37 @@
       min-width: 58px;
       border: none; background: transparent; color: #475569;
       border-radius: 999px; padding: 6px 9px;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2.5px;
       font-size: 9.5px; font-weight: 700; cursor: pointer;
       transition: all 0.2s ease;
     }
-    .nav-btn .ico { font-size: 16px; line-height: 1; transition: transform 0.2s ease; }
+    .nav-btn svg {
+      width: 19px; height: 19px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+      transition: transform 0.2s ease, stroke-width 0.2s ease;
+    }
     .nav-btn.active {
       color: #0b3b3c;
       background: rgba(255, 255, 255, 0.96);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
-    .nav-btn.active .ico { transform: translateY(-1px) scale(1.08); }
+    .nav-btn.active svg {
+      transform: translateY(-1px) scale(1.06);
+      stroke-width: 2.3;
+    }
     .nav-btn.home-btn {
-      min-width: 66px;
-      color: #0b3b3c;
-      background: rgba(15, 118, 110, 0.12);
+      min-width: 68px;
+      color: #1a1500;
+      background: rgba(234, 179, 8, 0.18);
     }
     .nav-btn.home-btn.active {
-      background: linear-gradient(135deg, #0b3b3c, #0f766e);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(11, 59, 60, 0.3);
+      background: var(--go-yellow-grad);
+      background-size: 260% 260%;
+      animation: yellowShine 2.6s ease-in-out infinite;
+      color: #1a1500;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45);
     }
 
     .hidden { display: none !important; }
@@ -306,15 +316,37 @@
     </section>
   </div>
 
+  <!-- Telegram uslubidagi chiziqli SVG ikonkali suzuvchi navigatsiya -->
   <nav class="tg-dock-wrap" aria-label="Asosiy navigatsiya">
     <div class="tg-dock" id="tgDock">
-      <button class="nav-btn" data-tab="grammar" type="button"><span class="ico">📘</span><span>Grammar</span></button>
-      <button class="nav-btn" data-tab="reading" type="button"><span class="ico">📖</span><span>Reading</span></button>
-      <button class="nav-btn" data-tab="listening" type="button"><span class="ico">🎧</span><span>Listening</span></button>
-      <button class="nav-btn home-btn active" data-tab="home" type="button"><span class="ico">🏠</span><span>Bosh</span></button>
-      <button class="nav-btn" data-tab="speaking" type="button"><span class="ico">🎙️</span><span>Speaking</span></button>
-      <button class="nav-btn" data-tab="writing" type="button"><span class="ico">✍️</span><span>Writing</span></button>
-      <button class="nav-btn" data-tab="settings" type="button"><span class="ico">⚙️</span><span>Sozlama</span></button>
+      <button class="nav-btn" data-tab="grammar" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+        <span>Grammar</span>
+      </button>
+      <button class="nav-btn" data-tab="reading" type="button">
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Reading</span>
+      </button>
+      <button class="nav-btn" data-tab="listening" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span>Listening</span>
+      </button>
+      <button class="nav-btn home-btn active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Bosh</span>
+      </button>
+      <button class="nav-btn" data-tab="speaking" type="button">
+        <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+        <span>Speaking</span>
+      </button>
+      <button class="nav-btn" data-tab="writing" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Writing</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Sozlama</span>
+      </button>
     </div>
   </nav>
 
